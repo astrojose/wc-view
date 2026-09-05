@@ -27,6 +27,7 @@ describe("ReviewApp streamed refresh", () => {
   beforeEach(() => {
     vi.resetModules();
     vi.restoreAllMocks();
+    localStorage.clear();
     document.body.innerHTML = '<div id="doc-canvas" class="doc-canvas" role="main" aria-label="Document Canvas"></div>';
     FakeEventSource.instances = [];
     vi.stubGlobal("EventSource", FakeEventSource);
@@ -61,6 +62,7 @@ describe("ReviewApp streamed refresh", () => {
     await Promise.resolve();
 
     expect(document.querySelector("#doc-content")?.textContent).toContain("Original flow");
+    expect(document.getElementById("review-panel")?.hidden).toBe(true);
     expect(FakeEventSource.instances).toHaveLength(1);
 
     const appliedBatch = {
@@ -79,6 +81,16 @@ describe("ReviewApp streamed refresh", () => {
 
     expect(document.querySelector("#doc-content")?.textContent).toContain("Updated flow");
     expect(documentFetches).toBe(2);
+
+    expect(document.getElementById("review-panel")?.hidden).toBe(true);
+    expect(document.querySelector(".review-attention")?.textContent).toBe("Response ready");
+    FakeEventSource.instances[0].emit("document_change", {
+      path: "/workspace/.wc-view-scratch.html",
+      content: "<h1>Live HTML update</h1>"
+    });
+    expect(document.querySelector("#doc-content")?.textContent).toContain("Live HTML update");
+    expect(document.getElementById("doc-canvas")?.classList.contains("is-html")).toBe(true);
+    expect(document.getElementById("review-panel")?.hidden).toBe(true);
 
     FakeEventSource.instances[0].emit("batch", appliedBatch);
     await Promise.resolve();
@@ -116,6 +128,7 @@ describe("ReviewApp streamed refresh", () => {
 
     expect(document.getElementById("doc-canvas")?.classList.contains("is-html")).toBe(true);
     expect(document.getElementById("theme-toggle")?.classList.contains("is-html")).toBe(true);
+    expect(document.getElementById("review-panel")?.hidden).toBe(true);
 
     documentFormat = "markdown";
     documentContent = "# Markdown";
@@ -125,5 +138,6 @@ describe("ReviewApp streamed refresh", () => {
 
     expect(document.getElementById("doc-canvas")?.classList.contains("is-html")).toBe(false);
     expect(document.getElementById("theme-toggle")?.classList.contains("is-html")).toBe(false);
+    expect(document.getElementById("review-panel")?.hidden).toBe(false);
   });
 });

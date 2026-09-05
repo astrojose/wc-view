@@ -26,11 +26,19 @@ function slugifyHeading(text: string): string {
   return text.toLowerCase().replace(/[^\w]+/g, "-").replace(/^-|-$/g, "");
 }
 
+export function getElementLabel(element: HTMLElement): string {
+  const label = element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement || element instanceof HTMLSelectElement
+    ? Array.from(element.labels || []).map((item) => item.textContent?.trim()).filter(Boolean).join(" ")
+    : "";
+  return element.getAttribute("aria-label") || label || element.textContent?.trim() || element.getAttribute("alt")
+    || element.getAttribute("placeholder") || element.getAttribute("title") || element.tagName.toLowerCase();
+}
+
 /**
  * Extracts 3-tier anchor metadata for a DOM element or text selection.
  */
 export function extractAnchor(el: HTMLElement, root: HTMLElement): AnchorData {
-  const text = el.textContent || "";
+  const text = getElementLabel(el);
   const rootText = root.textContent || "";
   const offset = rootText.indexOf(text);
   const prefix = offset > 0 ? rootText.slice(Math.max(0, offset - 32), offset) : "";
@@ -73,9 +81,12 @@ export function resolveAnchor(anchor: AnchorData, root: HTMLElement): { element:
   const exact = anchor.primary.exact;
 
   // 1. Primary resolution: exact quote match
-  const elements = Array.from(root.querySelectorAll<HTMLElement>("p, h1, h2, h3, h4, h5, h6, pre, li, blockquote"));
+  const elements = Array.from(root.querySelectorAll<HTMLElement>("p, h1, h2, h3, h4, h5, h6, pre, li, blockquote, button, a, input, textarea, select, summary, label, img, figure, section, article, header, footer, div, [role], [contenteditable]"));
+  const typedElements = elements.filter((element) => element.tagName.toLowerCase() === anchor.secondary?.elementType);
+  const indexed = typedElements[anchor.secondary?.occurrenceIndex];
+  if (indexed && getElementLabel(indexed).includes(exact)) return { element: indexed, status: "resolved" };
   for (const el of elements) {
-    if (el.textContent && el.textContent.includes(exact)) {
+    if (getElementLabel(el).includes(exact)) {
       return { element: el, status: "resolved" };
     }
   }

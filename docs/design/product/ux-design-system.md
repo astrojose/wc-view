@@ -15,11 +15,13 @@
 - Meet WCAG 2.2 AA with semantic landmarks, visible focus, 44 CSS-pixel targets, keyboard equivalents, reduced motion, and `aria-live="polite"` status updates.
 - Keep document reading order reachable without entering review controls.
 - The floating composer is non-modal. Destructive confirmation alone uses a correctly labelled modal dialog.
+- HTML defaults to Interact, with a persistent two-button Interact / Annotate selector independent of panel expansion. The selected button exposes `aria-pressed`. Annotate provides an element highlight and crosshair cursor; native actions are suppressed while an element is selected for a note. Interact restores the artifact's original tab order and leaves its semantic roles intact.
+- The floating composer can collapse into a bottom-center Review pill with a draft note count and text indicating a response or acceptance needing attention. It defaults to expanded for Markdown and collapsed for HTML, remembering each format's preference separately. Notes, instructions, and annotation popovers remain independent of panel visibility.
 - The composer visibly labels the target policy before first submission:
   - `Scratch artifact — automatic update allowed`.
   - `Protected project artifact — result requires your acceptance`.
 - The composer announces and displays `queued`, `claimed`, `working`, `response_ready`, `applied`, `awaiting_acceptance`, `resolved`, `failed`, and `orphaned` states without relying only on color.
-- The latest agent result is visible by default; batch history remains recoverable through the existing queue affordance.
+- The latest agent result is visible in the expanded panel; the collapsed pill signals results needing attention without reopening. Batch history remains recoverable through the existing queue affordance.
 
 ## Decisions
 

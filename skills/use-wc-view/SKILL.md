@@ -86,6 +86,7 @@ npx --yes @astrojose/wc-view@latest serve docs/ --agent-command "codex exec"
 - **Diff block syntax highlighting** — `+`/`-`/`@@` lines render with visual diff colors.
 - **Keyboard shortcut help** — press `?` to open the accessible help modal listing all shortcuts.
 - **Floating composer** — annotate document blocks and submit structured feedback batches.
+- **HTML Interact / Annotate modes** — HTML starts in Interact so its controls work normally. Choose Annotate to highlight an element and attach a note without activating it. The selector remains available when the Review panel is collapsed; artifact authors do not need to stop click propagation for native controls.
 - **Activity Drawer (`💬 Feed`)** — sliding panel showing agent replies and conversation threads per batch.
 
 ### `wc-view export <path> [-o, --out <path>]`

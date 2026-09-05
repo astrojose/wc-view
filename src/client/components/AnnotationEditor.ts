@@ -11,7 +11,8 @@ export class AnnotationEditor {
     targetBlock: DocBlock,
     targetElement: HTMLElement,
     onSave: (quote: string, comment: string) => void,
-    onCancel: () => void
+    onCancel: () => void,
+    mount?: (popover: HTMLElement) => void
   ): void {
     this.close();
     this.invokerElement = targetElement;
@@ -26,7 +27,7 @@ export class AnnotationEditor {
 
     this.popoverEl.innerHTML = `
       <span class="annotation-label">Review note</span>
-      <blockquote class="annotation-quote">${quote}…</blockquote>
+      <blockquote class="annotation-quote"></blockquote>
       <textarea id="annotation-comment-input" class="composer-input" rows="3" placeholder="What should the agent change here?"></textarea>
       <div class="annotation-actions">
         <button id="annotation-cancel-btn" class="btn btn-ghost btn-sm" type="button">Cancel</button>
@@ -34,7 +35,10 @@ export class AnnotationEditor {
       </div>
     `;
 
-    targetElement.appendChild(this.popoverEl);
+    const quoteElement = this.popoverEl.querySelector(".annotation-quote");
+    if (quoteElement) quoteElement.textContent = `${quote}…`;
+    if (mount) mount(this.popoverEl);
+    else targetElement.appendChild(this.popoverEl);
     this.popoverEl.addEventListener("click", (e) => e.stopPropagation());
 
     const input = this.popoverEl.querySelector("#annotation-comment-input") as HTMLTextAreaElement;

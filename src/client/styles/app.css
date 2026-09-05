@@ -253,6 +253,82 @@ body {
   pointer-events: auto;
 }
 
+.floating-composer-container.is-collapsed {
+  background: none;
+  padding-top: var(--space-2);
+}
+
+.artifact-mode-switch {
+  display: flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-ambient);
+}
+
+.artifact-mode-switch .btn {
+  border-radius: var(--radius-pill);
+}
+
+.artifact-mode-switch [aria-pressed="true"] {
+  background: var(--fg-primary);
+  color: var(--bg-base);
+}
+
+.is-html.is-annotating [data-block-id] {
+  cursor: crosshair;
+}
+
+.is-html .html-review-hover,
+.is-html [data-block-id].active {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.is-html [data-block-id].annotated {
+  box-shadow: inset 3px 0 var(--annotation-bar);
+}
+
+.floating-composer-container > .annotation-popover {
+  width: min(46rem, 100%);
+  max-height: 45vh;
+  overflow-y: auto;
+}
+
+.composer-policy-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.composer-policy-row .icon-btn {
+  flex-shrink: 0;
+}
+
+.composer-launcher.btn {
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-ambient);
+  max-width: 100%;
+  flex-wrap: wrap;
+  white-space: normal;
+  padding: var(--space-2) var(--space-4);
+}
+
+.review-note-count {
+  color: var(--fg-secondary);
+}
+
+.review-attention {
+  border-left: var(--border-width) solid var(--border-strong);
+  padding-left: var(--space-2);
+  color: var(--fg-primary);
+  font-weight: var(--weight-semibold);
+}
+
 .floating-composer-bar {
   width: min(46rem, 100%);
   background-color: var(--surface-card);
@@ -1194,4 +1270,3 @@ kbd {
     align-self: flex-start;
   }
 }
-

@@ -1,6 +1,8 @@
 import { renderMarkdown } from "../../core/markdown.js";
+import { getElementLabel } from "../anchoring.js";
 
 export type DocumentFormat = "markdown" | "html";
+export type HtmlReviewMode = "interact" | "annotate";
 
 export interface DocBlock {
   id: string;
@@ -16,6 +18,9 @@ export class DocCanvas {
   private blocks: DocBlock[] = [];
   private onBlockSelect?: (block: DocBlock) => void;
   private onDecisionToggle?: (label: string, checked: boolean, blockId: string) => void;
+  private format: DocumentFormat = "markdown";
+  private htmlMode: HtmlReviewMode = "interact";
+  private htmlTargets = new Map<HTMLElement, string | null>();
 
   constructor(containerId: string = "doc-canvas") {
     let existing = document.getElementById(containerId);
@@ -28,6 +33,52 @@ export class DocCanvas {
       document.body.appendChild(existing);
     }
     this.container = existing;
+    for (const type of ["click", "pointerdown", "pointerup", "mousedown", "mouseup", "dblclick", "contextmenu", "beforeinput", "change", "submit", "keydown", "keyup"]) {
+      this.container.addEventListener(type, (event) => this.handleHtmlEvent(event), true);
+    }
+    this.container.addEventListener("pointerover", (event) => {
+      this.clearHtmlHover();
+      if (this.format === "html" && this.htmlMode === "annotate") this.htmlTarget(event.target)?.classList.add("html-review-hover");
+    });
+    this.container.addEventListener("pointerleave", () => this.clearHtmlHover());
+  }
+
+  public setHtmlMode(mode: HtmlReviewMode): void {
+    this.htmlMode = mode;
+    this.container.classList.toggle("is-annotating", this.format === "html" && mode === "annotate");
+    this.clearHtmlHover();
+    for (const [element, tabIndex] of this.htmlTargets) {
+      if (mode === "annotate") element.tabIndex = 0;
+      else if (tabIndex === null) element.removeAttribute("tabindex");
+      else element.setAttribute("tabindex", tabIndex);
+    }
+  }
+
+  private clearHtmlHover(): void {
+    this.container.querySelectorAll(".html-review-hover").forEach((element) => element.classList.remove("html-review-hover"));
+  }
+
+  private htmlTarget(target: EventTarget | null): HTMLElement | null {
+    if (!(target instanceof Element) || target.closest(".annotation-popover")) return null;
+    const control = target.closest<HTMLElement>("button, a, input, textarea, select, summary, label, [role=button], [role=link]");
+    const element = control || target.closest<HTMLElement>("[data-block-id]");
+    return element && this.htmlTargets.has(element) ? element : null;
+  }
+
+  private handleHtmlEvent(event: Event): void {
+    if (this.format !== "html" || this.htmlMode !== "annotate") return;
+    const element = this.htmlTarget(event.target);
+    if (!element) return;
+    event.stopImmediatePropagation();
+    if (event instanceof KeyboardEvent && event.key === "Tab") return;
+    event.preventDefault();
+    if (event.type === "click" || (event.type === "keydown" && event instanceof KeyboardEvent && (event.key === "Enter" || event.key === " "))) {
+      this.onBlockSelect?.({
+        id: element.dataset.blockId || "",
+        kind: /^H[1-6]$/.test(element.tagName) ? "heading" : element.tagName === "PRE" ? "code" : "paragraph",
+        text: getElementLabel(element)
+      });
+    }
   }
 
   public render(
@@ -48,6 +99,8 @@ export class DocCanvas {
       this.onDecisionToggle = undefined;
     }
 
+    this.format = format;
+    this.htmlTargets.clear();
     const htmlContent = format === "html" ? this.prepareHtmlContent(content) : renderMarkdown(content);
 
     this.container.classList.toggle("is-html", format === "html");
@@ -61,7 +114,16 @@ export class DocCanvas {
       <article id="doc-content">${htmlContent}</article>
     `;
 
-    this.parseAndBindBlocks();
+    if (format === "html") {
+      const elements = this.container.querySelectorAll<HTMLElement>("#doc-content :is(h1,h2,h3,h4,h5,h6,p,li,pre,blockquote,button,a,input,textarea,select,summary,label,img,figure,section,article,header,footer,div,[role],[contenteditable])");
+      elements.forEach((element, index) => {
+        element.dataset.blockId = `b${index + 1}`;
+        this.htmlTargets.set(element, element.getAttribute("tabindex"));
+      });
+    } else {
+      this.parseAndBindBlocks();
+    }
+    this.setHtmlMode(this.htmlMode);
   }
 
 
@@ -73,7 +135,7 @@ export class DocCanvas {
   }
 
   public markActive(blockId: string | null): void {
-    const all = this.container.querySelectorAll(".doc-block");
+    const all = this.container.querySelectorAll("[data-block-id]");
     all.forEach((el) => el.classList.remove("active"));
     if (blockId) {
       const activeEl = this.container.querySelector(`[data-block-id="${blockId}"]`);
@@ -218,4 +280,3 @@ function escapeHtml(str: string): string {
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#039;");
 }
-

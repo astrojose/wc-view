@@ -47,6 +47,7 @@ export class ReviewApp {
   private activityDrawer: ActivityDrawer;
   private currentFilePath = "";
   private currentRelativePath = "";
+  private currentFormat: DocumentFormat = "markdown";
   private noteSeq = 0;
   private eventSource?: EventSource;
   private batches = new Map<string, BatchView>();
@@ -65,7 +66,13 @@ export class ReviewApp {
       (prompt, notes) => this.handleBatchSubmit(prompt, notes),
       () => this.handleDiscardNotes(),
       (batchId) => this.handleBatchAcceptance(batchId),
-      () => this.activityDrawer.toggle()
+      () => this.activityDrawer.toggle(),
+      (mode) => {
+        this.canvas.setHtmlMode(mode);
+        this.statusRegion.announce(mode === "interact"
+          ? "Interact mode: use the artifact normally."
+          : "Annotate mode: select an element to add a note without activating it.");
+      }
     );
     this.setupShortcuts();
     this.statusRegion.announce("Select any paragraph to attach a review note.");
@@ -116,6 +123,8 @@ export class ReviewApp {
   }
 
   public renderDocument(content: string, title?: string, meta?: string, format: DocumentFormat = "markdown"): void {
+    this.currentFormat = format;
+    this.composer.setDocumentFormat(format);
     this.canvas.render(
       content,
       title,
@@ -125,6 +134,7 @@ export class ReviewApp {
       format
     );
     this.themeToggle.setHtmlCanvas(format === "html");
+    if (format === "html") this.statusRegion.announce("Use Interact to explore the artifact, or Annotate to attach a note.");
     this.reapplyAnnotatedNotes();
   }
 
@@ -182,7 +192,7 @@ export class ReviewApp {
       try {
         const payload = JSON.parse((event as MessageEvent).data) as DocumentPayload;
         if (payload.path === this.currentFilePath && payload.content) {
-          this.loadMarkdown(payload.content);
+          this.renderDocument(payload.content, undefined, undefined, payload.format || this.currentFormat);
           this.statusRegion.announce("Document updated live.");
         }
         if (payload.files) {
@@ -199,12 +209,20 @@ export class ReviewApp {
     this.activityDrawer.setBatches(allBatches as BatchActivity[]);
 
     const latest = allBatches.sort((a, b) => a.createdAt.localeCompare(b.createdAt)).at(-1);
-    if (!latest) return;
+    if (!latest) {
+      this.composer.setBatchStatus("Ready for feedback.");
+      this.composer.setAcceptAction();
+      return;
+    }
     this.composer.setTargetPolicy(latest.artifactClass);
     const message = latest.result?.summary
       ? `${latest.status}: ${latest.result.summary}`
       : `Agent work ${latest.status}.`;
-    this.composer.setBatchStatus(message);
+    const attention = latest.status === "awaiting_acceptance" ? "Needs acceptance"
+      : latest.status === "failed" || latest.status === "orphaned" ? "Needs attention"
+      : latest.result || latest.status === "response_ready" || latest.replies?.some((reply) => reply.sender === "agent") ? "Response ready"
+      : "";
+    this.composer.setBatchStatus(message, attention);
     this.composer.setAcceptAction(latest.status === "awaiting_acceptance" ? latest.id : undefined);
     this.statusRegion.announce(message);
     for (const batch of batches) {
@@ -262,7 +280,8 @@ export class ReviewApp {
         this.statusRegion.announce(`Note attached to “${quote}” — send the batch to start agent work.`);
         this.canvas.markActive(null);
       },
-      () => this.canvas.markActive(null)
+      () => this.canvas.markActive(null),
+      this.currentFormat === "html" ? (popover) => this.composer.mountAbove(popover) : undefined
     );
   }
 
@@ -337,5 +356,3 @@ export class ReviewApp {
 }
 
 if (typeof window !== "undefined") (window as unknown as { reviewApp: ReviewApp }).reviewApp = new ReviewApp();
-
-
