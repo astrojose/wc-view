@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-09-05
+
+### Added
+
+- Collapse the review panel into a Review pill that shows draft note counts and agent response indicators. Preserve drafts while toggling and remember separate Markdown and HTML panel preferences.
+- Add an independent Interact / Annotate selector for HTML artifacts. Interact preserves native controls; Annotate selects elements without activating their pointer or keyboard actions.
+
+### Changed
+
+- Default the panel to expanded for Markdown and collapsed for HTML. HTML starts in Interact mode; Markdown retains block-based annotation.
+- Place HTML annotation editors outside artifact controls and identify form elements using their associated labels.
+
+### Fixed
+
+- Preserve HTML rendering and review mode through live document updates.
+- Clear stale result and acceptance indicators when switching to a document without review history.
+
 ## [0.9.3] - 2026-08-19
 
 ### Fixed
