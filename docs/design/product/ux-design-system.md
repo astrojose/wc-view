@@ -4,6 +4,7 @@
 
 - `wc-view` is an AI-driven dynamic visualization and review surface.
 - `wc-view Design System/` is the authoritative source for visual tokens, typography, CSS variables, components, and layout contracts.
+- The wc-view mark, wordmark, and project artwork are documented in the [brand kit](../../brand/README.md).
 - Markdown and explicit human acceptance are authoritative; browser feedback is unapproved input.
 
 ## Requirements

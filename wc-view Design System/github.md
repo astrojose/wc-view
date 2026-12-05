@@ -11,7 +11,7 @@ date: 2026-07-31T20:57:00Z
 - Built the token set (colours, type, spacing, geometry, motion) from the wc-view proposal doc.
 - Authored 14 components across core / review / document groups.
 - Added the review-surface UI kit with annotation → batch submit → CLI pull flow.
-- Recorded content and visual foundations in readme.md; no logo exists upstream.
+- Recorded content and visual foundations in readme.md.
 
 ## Screen map
 

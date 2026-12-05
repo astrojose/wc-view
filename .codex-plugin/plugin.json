@@ -26,6 +26,8 @@
     "shortDescription": "Interactive workspace for human-agent artifact iteration.",
     "developerName": "astrojose",
     "category": "Productivity",
-    "websiteURL": "https://github.com/astrojose/wc-view"
+    "websiteURL": "https://github.com/astrojose/wc-view",
+    "logo": "./docs/assets/app-icon.png",
+    "composerIcon": "./docs/assets/favicon.svg"
   }
 }

@@ -1,4 +1,9 @@
-# wc-view
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg">
+    <img src="docs/assets/logo-light.svg" alt="wc-view" width="216" height="56">
+  </picture>
+</h1>
 
 Interactive artifact workspace for human-agent collaboration.
 
@@ -256,6 +261,7 @@ The release workflow verifies typecheck, tests, build, changelog contents, npm p
 ## Documentation
 
 - Product and architecture truth: `docs/design/`
+- [Brand assets and rendering guide](docs/brand/README.md)
 - Repo-local skills: `.agents/skills/`
 
 ## Safety
