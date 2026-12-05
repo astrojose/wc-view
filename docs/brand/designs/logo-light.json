@@ -1,0 +1,15 @@
+{
+  "version": "1",
+  "name": "logo-light",
+  "canvas": { "width": 432, "height": 112, "background": "transparent" },
+  "layers": [
+    {
+      "id": "lockup",
+      "type": "image",
+      "src": "brand.logo.light",
+      "width": 432,
+      "height": 112,
+      "fit": "contain"
+    }
+  ]
+}

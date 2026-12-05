@@ -1,0 +1,15 @@
+{
+  "version": "1",
+  "name": "app-icon",
+  "canvas": { "width": 512, "height": 512, "background": "transparent" },
+  "layers": [
+    {
+      "id": "icon",
+      "type": "image",
+      "src": "brand.logo.favicon",
+      "width": 512,
+      "height": 512,
+      "fit": "contain"
+    }
+  ]
+}

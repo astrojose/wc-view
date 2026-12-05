@@ -17,9 +17,12 @@ Read the repository for deeper grounding, especially the UX design-system docume
 is a reference implementation of that written specification; where the specification leaves an open
 decision, this system leaves a hole rather than inventing an answer.
 
+### Brand identity
+
+The [brand kit](../docs/brand/README.md) contains the mark, light and dark lockups, and icon artwork.
+Set the name in lowercase as `wc-view`, using JetBrains Mono 500 and keeping the hyphen.
+
 ### What is deliberately absent
-- **No logo or brand mark** — the sources contain none. The name is always set as type: lowercase
-  `wc-view`, JetBrains Mono 500, hyphen intact.
 - **No docs-tree / tab navigation** — "single-document view vs docs-tree navigation tabs in V1" is an
   open decision upstream.
 - **No sidebars of any kind** — removing the persistent chat panel is the spec's deliberate divergence
@@ -118,8 +121,6 @@ shadow, one radius. Chrome is subtractive.
 
 ## Iconography
 
-- The repo ships **no icon font, no SVG sprite, and no image assets** — there is no code yet. `assets/`
-  is therefore intentionally empty of brand art.
 - **Substitution (flagged):** the kit and cards use **Lucide 0.454.0 from CDN**
   (`unpkg.com/lucide@0.454.0`) — 1px-stroke outline, 24px grid, `currentColor` — as the closest match to
   the spec's restrained, text-weight aesthetic. Icons used: `tag`, `list`, `terminal`, `send`, `trash-2`,

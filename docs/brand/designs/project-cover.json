@@ -1,0 +1,18 @@
+{
+  "version": "1",
+  "name": "project-cover",
+  "canvas": { "width": 1280, "height": 720, "background": "brand.color.background" },
+  "layers": [
+    {
+      "id": "mark",
+      "type": "image",
+      "src": "brand.logo.mark",
+      "x": 510,
+      "y": 230,
+      "width": 260,
+      "height": 260,
+      "fit": "contain"
+    }
+  ],
+  "export": { "format": "webp", "quality": 92 }
+}
